@@ -2,24 +2,37 @@ const nameInput = document.getElementById("nameInput");
 const scoreInput = document.getElementById("scoreInput");
 const addBtn = document.getElementById("addBtn");
 const scoreTable = document.getElementById("scoreTable");
+const themeToggle = document.getElementById("themeToggle");
 
 let players = JSON.parse(localStorage.getItem("scoreboard")) || [];
 
-// 🔹 Simpan dan urutkan dari skor tertinggi
+// === Dark Mode ===
+if (localStorage.getItem("theme") === "dark") {
+  document.body.classList.add("dark");
+  themeToggle.textContent = "☀️ Light Mode";
+}
+
+themeToggle.addEventListener("click", () => {
+  document.body.classList.toggle("dark");
+  const isDark = document.body.classList.contains("dark");
+  localStorage.setItem("theme", isDark ? "dark" : "light");
+  themeToggle.textContent = isDark ? "☀️ Light Mode" : "🌙 Dark Mode";
+});
+
+// === Save and sort players ===
 function savePlayers() {
   players.sort((a, b) => b.score - a.score);
   localStorage.setItem("scoreboard", JSON.stringify(players));
 }
 
-// 🔹 Render tabel
+// === Render table ===
 function renderTable() {
-  // Urutkan dulu sebelum render
   players.sort((a, b) => b.score - a.score);
-
   scoreTable.innerHTML = "";
   players.forEach((player, index) => {
     const row = document.createElement("tr");
     row.innerHTML = `
+      <td>${index + 1}</td>
       <td>${player.name}</td>
       <td>${player.score}</td>
       <td><input type="number" value="${player.score}" data-index="${index}" class="update-input"></td>
@@ -28,7 +41,6 @@ function renderTable() {
     scoreTable.appendChild(row);
   });
 
-  // 🔹 Event update score
   document.querySelectorAll(".update-input").forEach((input) => {
     input.addEventListener("change", (e) => {
       const idx = e.target.dataset.index;
@@ -38,7 +50,6 @@ function renderTable() {
     });
   });
 
-  // 🔹 Event remove player
   document.querySelectorAll(".remove-btn").forEach((btn) => {
     btn.addEventListener("click", (e) => {
       const idx = e.target.dataset.index;
@@ -49,12 +60,10 @@ function renderTable() {
   });
 }
 
-// 🔹 Event tambah player baru
 addBtn.addEventListener("click", () => {
   const name = nameInput.value.trim();
   const score = Number(scoreInput.value);
   if (!name || isNaN(score)) return alert("Masukkan nama dan skor yang valid!");
-
   players.push({ name, score });
   nameInput.value = "";
   scoreInput.value = "";
@@ -62,5 +71,4 @@ addBtn.addEventListener("click", () => {
   renderTable();
 });
 
-// 🔹 Render pertama kali saat halaman dibuka
 renderTable();
